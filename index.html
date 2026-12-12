@@ -1,507 +1,444 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ระบบขานเลขบิงโกอัตโนมัติ (Bingo Caller)</title>
-    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-color: #111827;
-            --text-main: #f9fafb;
-            --text-muted: #9ca3af;
-            --card-bg: #1f2937;
-            --green-active: #4ade80;
-            --green-dark: #064e3b;
-            --btn-start: #3b82f6;
-            --btn-stop: #ef4444;
-            --btn-reset: #f59e0b;
-            --btn-full: #8b5cf6;
-            --btn-bingo: #ec4899;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Kanit', sans-serif;
-        }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 20px;
-        }
-
-        /* Header & Main Display */
-        .header {
-            text-align: center;
-            margin-bottom: 20px;
-            width: 100%;
-            max-width: 1000px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        h1 {
-            font-size: 32px;
-            font-weight: 800;
-            color: var(--green-active);
-        }
-
-        .number-display {
-            background-color: var(--card-bg);
-            width: 100%;
-            max-width: 600px;
-            border-radius: 24px;
-            padding: 40px;
-            text-align: center;
-            margin-bottom: 30px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-            border: 4px solid #374151;
-            transition: all 0.3s ease;
-        }
-
-        .number-display.active {
-            border-color: var(--green-active);
-            box-shadow: 0 0 40px rgba(74, 222, 128, 0.3);
-        }
-
-        .current-number {
-            font-size: 160px;
-            font-weight: 800;
-            line-height: 1;
-            color: var(--green-active);
-            text-shadow: 0 0 20px rgba(74, 222, 128, 0.5);
-        }
-
-        .counter {
-            font-size: 20px;
-            color: var(--text-muted);
-            margin-top: 15px;
-            font-weight: 600;
-        }
-
-        .subtitle {
-            font-size: 24px;
-            color: var(--text-muted);
-            margin-bottom: 10px;
-        }
-
-        /* Controls */
-        .controls-container {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 15px;
-            justify-content: center;
-            margin-bottom: 30px;
-            width: 100%;
-            max-width: 1000px;
-        }
-
-        .btn {
-            font-size: 24px;
-            font-weight: 600;
-            padding: 15px 35px;
-            border: none;
-            border-radius: 12px;
-            cursor: pointer;
-            transition: all 0.2s;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .btn:active {
-            transform: scale(0.95);
-        }
-
-        .btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .btn-start { background-color: var(--btn-start); color: white; }
-        .btn-stop { background-color: var(--btn-stop); color: white; }
-        .btn-reset { background-color: var(--btn-reset); color: white; }
-        .btn-full { background-color: var(--btn-full); color: white; }
-        .btn-bingo { background-color: var(--btn-bingo); color: white; }
-
-        .btn-start:hover:not(:disabled) { background-color: #2563eb; }
-        .btn-stop:hover:not(:disabled) { background-color: #dc2626; }
-        .btn-reset:hover:not(:disabled) { background-color: #d97706; }
-        .btn-full:hover { background-color: #7c3aed; }
-        .btn-bingo:hover:not(:disabled) { background-color: #db2777; }
-
-        /* Header Controls & Speed */
-        .header-controls {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-
-        .speed-controls {
-            background-color: var(--card-bg);
-            padding: 8px 15px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .speed-label {
-            font-size: 16px;
-            font-weight: 600;
-            color: var(--text-main);
-        }
-
-        .btn-speed {
-            font-size: 16px;
-            padding: 6px 15px;
-            background-color: #374151;
-            color: white;
-            border: 2px solid transparent;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        .btn-speed.active {
-            background-color: var(--green-active);
-            color: var(--green-dark);
-            border-color: white;
-            font-weight: 800;
-        }
-
-        /* Adjust btn-full for header */
-        .btn-full {
-            font-size: 18px;
-            padding: 10px 20px;
-        }
-
-        /* Bingo Grid */
-        .grid-container {
-            width: 100%;
-            max-width: 1200px;
-            background-color: var(--card-bg);
-            padding: 25px;
-            border-radius: 20px;
-        }
-
-        .bingo-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(65px, 1fr));
-            gap: 12px;
-        }
-
-        .cell {
-            aspect-ratio: 1;
-            background-color: #374151;
-            color: var(--text-muted);
-            font-size: 28px;
-            font-weight: 600;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.3s;
-        }
-
-        .cell.called {
-            background-color: var(--green-active);
-            color: var(--green-dark);
-            font-weight: 800;
-            box-shadow: 0 0 15px rgba(74, 222, 128, 0.4);
-            transform: scale(1.05);
-        }
-
-        /* Responsive Design */
-        @media (max-width: 768px) {
-            .current-number { font-size: 120px; }
-            .btn { font-size: 20px; padding: 12px 25px; }
-            .btn-full { font-size: 16px; padding: 10px 15px; width: 100%; justify-content: center; }
-            .cell { font-size: 22px; }
-            .bingo-grid { grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); }
-            .header { flex-direction: column; gap: 15px; }
-            .header-controls { flex-direction: column; gap: 10px; width: 100%; }
-            .speed-controls { width: 100%; justify-content: center; }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ขานบิงโก</title>
+<meta name="claude:search" content="เว็บแอปขานบิงโก 75 หมายเลขพร้อมเสียงพูดภาษาไทย ขานซ้ำสองครั้ง ปรับจังหวะช้า กลาง เร็ว ตัวเลขใหญ่อ่านง่ายสำหรับผู้สูงอายุ เพิ่มชื่อผู้เล่นและแผงบิงโก นำเข้าแผงจากไฟล์ CSV ระบบทำเครื่องหมายอัตโนมัติและประกาศเมื่อมีคนบิงโก Bingo caller with Thai text-to-speech.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8f0,#1a1210);--card:light-dark(#ffffff,#2a1f1b);--ink:light-dark(#1d1512,#fbefe6);--mute:light-dark(#6b5a52,#c4b1a6);--red:#c8321b;--red2:light-dark(#a3240f,#e2543b);--gold:#f6b72c;--green:#1f9d4c;--gray:light-dark(#dcd6d2,#4a403b);--grayink:light-dark(#6f6560,#a99e97);--line:light-dark(#ead9cc,#43352f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Noto Sans Thai",Tahoma,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:52px;padding:8px 18px;font-weight:600;background:var(--gray);color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.pri{background:var(--green);color:#fff}.hot{background:var(--red);color:#fff}
+input,select,textarea{font-size:18px;min-height:52px;padding:8px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card)}
+h2{font-size:26px;margin:0 0 12px;line-height:1.2}
+.wrap{max-width:1300px;margin:0 auto;padding:0 16px}
+.box{background:var(--card);border-radius:20px;padding:18px;border:2px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hint{color:var(--mute);font-size:16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 
-    <div class="header">
-        <h1>ระบบขานเลขบิงโก (1-75)</h1>
-        <div class="header-controls">
-            <div class="speed-controls">
-                <span class="speed-label">ความเร็ว:</span>
-                <button class="btn-speed" id="speed-slow" onclick="setSpeed('slow')">ช้า</button>
-                <button class="btn-speed active" id="speed-normal" onclick="setSpeed('normal')">ปกติ</button>
-                <button class="btn-speed" id="speed-fast" onclick="setSpeed('fast')">เร็ว</button>
-            </div>
-            <button class="btn btn-full" onclick="toggleFullscreen()">เต็มจอ</button>
-        </div>
-    </div>
+<style>
+header{background:var(--red);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-block:10px}
+header h1{margin:0;font-size:34px;font-weight:900;line-height:1.05;display:flex;align-items:center;gap:10px}
+header h1 i{width:40px;height:40px;border-radius:50%;background:#fff;color:var(--red);font-style:normal;display:grid;place-items:center;font-size:22px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{background:rgba(255,255,255,.16);color:#fff}
+nav button[aria-current=page]{background:#fff;color:var(--red)}
+#warn{background:var(--gold);color:#1d1512;padding:10px 16px;text-align:center;font-weight:600}
+</style>
+<header><div class="wrap">
+<h1><i>B</i>ขานบิงโก</h1>
+<nav>
+<button data-tab="play" aria-current="page">เล่นเกม</button>
+<button data-tab="players">ผู้เล่น</button>
+<button data-tab="cards">แผงบิงโก</button>
+</nav>
+</div></header>
+<div id="warn" hidden></div>
 
-    <div class="number-display" id="display-card">
-        <div class="subtitle">หมายเลขที่ออก</div>
-        <div class="current-number" id="current-number">-</div>
-        <div class="counter" id="number-counter">ออกแล้ว 0 / 75</div>
-    </div>
+<style>
+#play{padding-block:16px;display:grid;gap:16px}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+.now{background:var(--red);color:#fff;border-radius:24px;padding:16px;text-align:center;display:grid;align-content:center;min-height:360px}
+.now .lab{font-size:22px;opacity:.9}
+.ball{margin:6px auto;width:min(68vw,340px);aspect-ratio:1;border-radius:50%;background:#fff;color:var(--red);display:grid;place-items:center;box-shadow:inset 0 -14px 0 rgba(0,0,0,.08),0 10px 30px rgba(0,0,0,.25);border:10px solid var(--gold)}
+.ball div{line-height:1}
+.ball .l{font-size:clamp(28px,5vw,44px);font-weight:800;color:#1d1512}
+.ball .n{font-size:clamp(110px,22vw,200px);font-weight:900;letter-spacing:-4px}
+.now.pop .ball{animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.06)}100%{transform:scale(1)}}
+.say{font-size:clamp(26px,4vw,38px);font-weight:800;margin-top:4px}
+.cnt{font-size:20px;opacity:.9}
+.ctl{display:grid;gap:14px;align-content:start}
+.big{font-size:26px;min-height:76px;border-radius:18px;width:100%}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--gray);padding:6px;border-radius:16px}
+.seg button{background:transparent;min-height:50px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--red2);box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.lbl{font-weight:600;margin-bottom:6px}
+.recent{display:flex;gap:8px;flex-wrap:wrap}
+.recent span{width:58px;height:58px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:24px;font-weight:800}
+.recent span:first-child{background:var(--red)}
+</style>
+<main id="play" class="wrap">
+<section class="top">
+<div class="now" id="now">
+<div class="lab">หมายเลขที่ขานล่าสุด</div>
+<div class="ball"><div><div class="l" id="nowL">–</div><div class="n" id="nowN">–</div></div></div>
+<div class="say" id="nowSay">กด “เริ่มขาน” เพื่อเริ่มเกม</div>
+<div class="cnt" id="cnt">ขานแล้ว 0 / 75</div>
+</div>
+<div class="ctl box">
+<button class="big pri" id="bStart">▶ เริ่มขาน</button>
+<div class="g2">
+<button id="bNext">ขานเลขถัดไป</button>
+<button id="bRepeat">🔊 ขานซ้ำ</button>
+<button id="bUndo" style="grid-column:1/-1">↶ ย้อนเลขล่าสุด</button>
+</div>
+<button class="big hot" id="bNew" style="font-size:24px;min-height:64px">🔄 เริ่มเกมใหม่</button>
+<div><div class="lbl">จังหวะการขาน</div>
+<div class="seg" id="speed"><button data-v="slow">ช้า</button><button data-v="mid">กลาง</button><button data-v="fast">เร็ว</button></div></div>
+<div><div class="lbl">การเดินเกม</div>
+<div class="seg" id="mode" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-v="auto">ขานอัตโนมัติ</button><button data-v="manual">กดขานทีละเลข</button></div></div>
+<div><div class="lbl"><label for="pattern">รูปแบบการบิงโก</label></div>
+<select id="pattern" style="width:100%"><option value="line">แถวนอน แถวตั้ง หรือแนวทแยง</option><option value="corners">4 มุม</option><option value="full">เต็มแผง</option></select></div>
+<div><div class="lbl">5 เลขล่าสุด</div><div class="recent" id="recent"></div></div>
+</div>
+</section>
 
-    <div class="controls-container">
-        <button class="btn btn-start" id="btn-start" onclick="startAuto()">▶ เริ่มอัตโนมัติ</button>
-        <button class="btn btn-stop" id="btn-stop" onclick="stopBingo()" disabled>⏸ หยุด</button>
-        <button class="btn btn-reset" id="btn-reset" onclick="resetBingo()">↺ เริ่มรอบใหม่</button>
-        <button class="btn btn-bingo" id="btn-bingo" onclick="announceBingo()" disabled>🎉 บิงโก!</button>
-    </div>
+<style>
+.board{display:grid;grid-template-columns:56px repeat(15,minmax(0,1fr));gap:6px}
+.board b{display:grid;place-items:center;background:var(--red);color:#fff;border-radius:12px;font-size:30px;font-weight:900}
+.board button{min-height:0;aspect-ratio:1;padding:0;border-radius:50%;font-size:clamp(15px,2.1vw,26px);font-weight:800;background:var(--gray);color:var(--grayink)}
+.board button.on{background:var(--green);color:#fff}
+.board button.last{outline:5px solid var(--gold);outline-offset:1px}
+@media(max-width:700px){.board{grid-template-columns:repeat(5,minmax(0,1fr))}.board b{grid-column:1/-1;font-size:22px;padding:2px 0;margin-top:6px}.board button{font-size:22px}}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:16px;color:var(--mute)}
+.legend i{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-3px;margin-right:6px}
+</style>
+<section class="box">
+<h2>กระดานหมายเลข 1–75</h2>
+<div class="board" id="board"></div>
+<div class="legend"><span><i style="background:var(--green)"></i>ขานแล้ว</span><span><i style="background:var(--gray)"></i>ยังไม่ขาน</span><span>แตะเลขสีเทาเพื่อขานเลขนั้นเอง (กรณีจับลูกบอลจริง)</span></div>
+</section>
 
-    <div class="grid-container">
-        <div class="bingo-grid" id="bingo-grid">
-            <!-- Grid cells generated by JS -->
-        </div>
-    </div>
+<style>
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.pc{border:2px solid var(--line);border-radius:16px;padding:12px}
+.pc.win{border-color:var(--green);background:light-dark(#e9f8ee,#173322)}
+.pc h3{margin:0 0 6px;font-size:22px;line-height:1.2}
+.st{font-size:16px;font-weight:600;color:var(--mute)}
+.st.near{color:var(--red2)}.st.win{color:var(--green)}
+.mini{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin-top:6px}
+.mini span{aspect-ratio:1;display:grid;place-items:center;border-radius:8px;background:var(--gray);color:var(--grayink);font-weight:700;font-size:17px}
+.mini span.h{background:var(--red);color:#fff;font-size:15px;aspect-ratio:auto;padding:2px 0}
+.mini span.m{background:var(--green);color:#fff}
+.mini span.w{box-shadow:inset 0 0 0 3px var(--gold)}
+.ctitle{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;font-weight:700}
+</style>
+<section class="box">
+<h2>สถานะผู้เล่น</h2>
+<div id="pstat"></div>
+</section>
+</main>
 
-    <script>
-        // State Management
-        let availableNumbers = [];
-        let calledNumbers = [];
-        let isPlaying = false;
-        
-        // Settings
-        const MAX_NUMBER = 75;
-        const SPEEDS = {
-            slow: { delay: 3500, rate: 0.65 },
-            normal: { delay: 2000, rate: 0.75 },
-            fast: { delay: 1000, rate: 0.9 }
-        };
-        let currentSpeed = SPEEDS.normal;
+<style>
+.page{padding-block:16px;display:grid;gap:16px}
+.list{display:grid;gap:10px}
+.item{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+.item strong{font-size:22px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips span{background:var(--gold);color:#1d1512;border-radius:999px;padding:2px 12px;font-weight:700}
+.chips span.bad{background:var(--gray);color:var(--grayink);text-decoration:line-through}
+.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end}
+@media(max-width:700px){.form{grid-template-columns:minmax(0,1fr)}}
+.form label{display:grid;gap:4px;font-weight:600}
+</style>
+<main id="players" class="wrap page" hidden>
+<section class="box">
+<h2>เพิ่มผู้เล่น</h2>
+<form class="form" id="pform">
+<label>ชื่อผู้เล่น<input id="pname" placeholder="เช่น แจ๊ค" autocomplete="off"></label>
+<label>หมายเลขแผง (คั่นด้วย , หรือ /)<input id="pcards" placeholder="เช่น 5, 21, 16" inputmode="numeric" autocomplete="off"></label>
+<button class="pri" type="submit" id="psave">เพิ่มผู้เล่น</button>
+</form>
+<p class="hint" id="pmsg">ระบบจะเติม “คุณ” หน้าชื่อให้เองตอนประกาศ แผงที่ยังไม่มีในระบบจะขีดฆ่าไว้ ให้ไปเพิ่มที่แท็บ “แผงบิงโก”</p>
+</section>
+<section class="box">
+<div class="row" style="justify-content:space-between"><h2>รายชื่อผู้เล่น</h2><button id="pclear">ลบผู้เล่นทั้งหมด</button></div>
+<div class="list" id="plist"></div>
+</section>
+</main>
 
-        // Async controls
-        let timeoutId = null;
-        let resolveSleep = null;
-        let currentUtterance = null;
+<main id="cards" class="wrap page" hidden>
+<section class="box">
+<h2>นำเข้าแผงบิงโกจาก CSV</h2>
+<p class="hint">รูปแบบ: หนึ่งบรรทัดต่อหนึ่งแถวของแผง คอลัมน์ <b>แผง, แถว, B, I, N, G, O</b> (แถว 1–5) ช่องกลางแถว 3 ใส่ FREE หรือเว้นว่าง นำเข้าซ้ำหมายเลขเดิมจะเขียนทับแผงเดิม</p>
+<div class="row">
+<label class="hot" style="display:inline-grid;place-items:center;min-height:52px;padding:0 18px;border-radius:14px;font-weight:600;cursor:pointer;color:#fff">📂 เลือกไฟล์ CSV<input type="file" id="file" accept=".csv,text/csv,.txt" hidden></label>
+<button id="copyT">คัดลอกตัวอย่าง CSV</button>
+</div>
+<p class="lbl" style="margin-top:14px"><label for="paste">หรือวางข้อความ CSV / คัดลอกจาก Excel มาวางที่นี่</label></p>
+<textarea id="paste" rows="6" style="width:100%;font-family:inherit" placeholder="แผง,แถว,B,I,N,G,O&#10;1,1,6,17,40,47,62&#10;..."></textarea>
+<div class="row" style="margin-top:10px"><button class="pri" id="bImport">นำเข้าข้อความที่วาง</button></div>
+<p id="imsg" class="hint"></p>
+</section>
+<section class="box">
+<h2>สร้างแผงสุ่มสำหรับทดลอง</h2>
+<div class="row"><label for="gcount">สร้างแผงหมายเลข 1 ถึง</label><input id="gcount" type="number" min="1" max="500" value="30" style="width:120px"><button id="bGen">สร้างแผงสุ่ม</button></div>
+<p class="hint">ใช้ทดลองระบบเท่านั้น ตอนเล่นจริงให้นำเข้าเลขจากแผงที่พิมพ์แจกจริง</p>
+</section>
+<section class="box">
+<div class="row" style="justify-content:space-between"><h2 id="ccount">แผงในระบบ</h2><button id="cclear">ลบแผงทั้งหมด</button></div>
+<div class="plist" id="clist"></div>
+</section>
+</main>
 
-        // Initialize App
-        function init() {
-            resetBingo();
-        }
+<style>
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px;z-index:9}
+.dlg>div{background:var(--card);border-radius:24px;padding:24px;max-width:560px;width:100%;text-align:center;max-height:92vh;overflow:auto}
+.dlg .ttl{font-size:clamp(30px,6vw,48px);font-weight:900;line-height:1.15;color:var(--green)}
+.dlg .sub{font-size:26px;font-weight:700;margin:6px 0 10px}
+.dlg .mini{max-width:340px;margin:10px auto}
+.dlg .row{justify-content:center;margin-top:16px}
+</style>
+<div class="dlg" id="dlg" hidden><div id="dlgBody"></div></div>
 
-        // Convert Number to Thai Words
-        function numberToThai(num) {
-            const units = ["", "หนึ่ง", "สอง", "สาม", "สี่", "ห้า", "หก", "เจ็ด", "แปด", "เก้า"];
-            const tens = ["", "สิบ", "ยี่สิบ", "สามสิบ", "สี่สิบ", "ห้าสิบ", "หกสิบ", "เจ็ดสิบ", "แปดสิบ", "เก้าสิบ"];
-            
-            if (num < 10) return units[num];
-            
-            const tenDigit = Math.floor(num / 10);
-            const unitDigit = num % 10;
-            
-            let text = tens[tenDigit];
-            
-            if (unitDigit === 1) {
-                text += "เอ็ด";
-            } else if (unitDigit > 1) {
-                text += units[unitDigit];
-            }
-            
-            if (num === 10) return "สิบ";
-            
-            return text;
-        }
+<script>
+{
+const D=['ศูนย์','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'];
+const LET='BINGO';
+const TEMPLATE=`แผง,แถว,B,I,N,G,O
+1,1,6,17,40,47,62
+1,2,3,29,31,52,69
+1,3,7,24,FREE,59,67
+1,4,11,30,34,60,61
+1,5,1,21,44,49,70
+2,1,2,16,34,52,65
+2,2,4,25,31,48,69
+2,3,11,29,FREE,54,71
+2,4,13,22,33,47,63
+2,5,10,30,35,55,62`;
+const SPEED={slow:{rate:.75,gap:1400,wait:9000},mid:{rate:.9,gap:900,wait:6000},fast:{rate:1.05,gap:550,wait:3500}};
+const KEY='bingo-th-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-        // Setup Grid UI
-        function renderGrid() {
-            const grid = document.getElementById('bingo-grid');
-            grid.innerHTML = '';
-            for (let i = 1; i <= MAX_NUMBER; i++) {
-                const cell = document.createElement('div');
-                cell.className = 'cell';
-                cell.id = `cell-${i}`;
-                cell.innerText = i;
-                if (calledNumbers.includes(i)) {
-                    cell.classList.add('called');
-                }
-                grid.appendChild(cell);
-            }
-        }
+let S={cards:{},players:[],called:[],speed:'mid',mode:'auto',pattern:'line',won:[]};
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
-        // Update Counter UI
-        function updateCounter() {
-            document.getElementById('number-counter').innerText = `ออกแล้ว ${calledNumbers.length} / ${MAX_NUMBER}`;
-        }
+const letter=n=>LET[Math.floor((n-1)/15)];
+const words=n=>n<10?'เบอร์ '+D[n]:D[Math.floor(n/10)]+' '+D[n%10];
+const callName=n=>/^คุณ/.test(n)?n:'คุณ'+n;
 
-        // Update Buttons UI
-        function updateUI() {
-            document.getElementById('btn-start').disabled = isPlaying || availableNumbers.length === 0;
-            document.getElementById('btn-stop').disabled = !isPlaying;
-            document.getElementById('btn-bingo').disabled = calledNumbers.length === 0;
-            
-            const displayCard = document.getElementById('display-card');
-            if (isPlaying) {
-                displayCard.classList.add('active');
-            } else {
-                displayCard.classList.remove('active');
-            }
-        }
+/* ---------- speech ---------- */
+let voice=null;
+const pickVoice=()=>{try{const v=speechSynthesis.getVoices();voice=v.find(x=>/^th/i.test(x.lang))||null;
+ $('warn').hidden=!!voice||!v.length;if(!voice&&v.length)$('warn').textContent='อุปกรณ์นี้ยังไม่มีเสียงพูดภาษาไทย ตัวเลขจะแสดงบนจอ แต่เสียงอาจไม่ออกหรือออกเป็นภาษาอื่น (แนะนำ Chrome บน Android/Windows หรือ Safari บน iPad)'}catch(e){}};
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+else{$('warn').hidden=false;$('warn').textContent='เบราว์เซอร์นี้ไม่รองรับเสียงพูด ตัวเลขจะแสดงบนจออย่างเดียว'}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function say(text){return new Promise(res=>{
+ if(!('speechSynthesis' in window))return setTimeout(res,1200);
+ const u=new SpeechSynthesisUtterance(text);u.lang='th-TH';if(voice)u.voice=voice;u.rate=SPEED[S.speed].rate;u.volume=1;
+ let done=false;const fin=()=>{if(!done){done=true;res()}};
+ u.onend=fin;u.onerror=fin;setTimeout(fin,1500+text.length*260);
+ try{speechSynthesis.speak(u)}catch(e){fin()}})}
+async function sayTwice(text,tok){await say(text);if(tok!==run.tok)return;await sleep(SPEED[S.speed].gap);if(tok!==run.tok)return;await say(text)}
+const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
 
-        // Set Speech Speed
-        function setSpeed(type) {
-            currentSpeed = SPEEDS[type];
-            document.querySelectorAll('.btn-speed').forEach(btn => btn.classList.remove('active'));
-            document.getElementById(`speed-${type}`).classList.add('active');
-        }
+/* ---------- bingo logic ---------- */
+const LINES=[];for(let r=0;r<5;r++)LINES.push([0,1,2,3,4].map(c=>r*5+c));for(let c=0;c<5;c++)LINES.push([0,1,2,3,4].map(r=>r*5+c));LINES.push([0,6,12,18,24],[4,8,12,16,20]);
+const PAT={line:LINES,corners:[[0,4,20,24]],full:[[...Array(25).keys()]]};
+function evalCard(grid,set){
+ const m=grid.map(v=>v===0||set.has(v));let best=99,win=null;
+ for(const L of PAT[S.pattern]){const miss=L.filter(i=>!m[i]).length;if(miss<best)best=miss;if(!miss&&!win)win=L}
+ return{m,miss:best,win};}
 
-        // Promise-based sleep function (cancellable)
-        function sleep(ms) {
-            return new Promise(resolve => {
-                resolveSleep = resolve;
-                timeoutId = setTimeout(() => {
-                    resolveSleep = null;
-                    resolve();
-                }, ms);
-            });
-        }
+/* ---------- rendering ---------- */
+function miniHTML(grid,set,winCells){
+ const w=new Set(winCells||[]);
+ return '<div class="mini">'+[...LET].map(l=>`<span class="h">${l}</span>`).join('')+
+  grid.map((v,i)=>`<span class="${v===0||set.has(v)?'m':''} ${w.has(i)?'w':''}">${v===0?'★':v}</span>`).join('')+'</div>';}
 
-        function cancelSleep() {
-            if (timeoutId) {
-                clearTimeout(timeoutId);
-                timeoutId = null;
-            }
-            if (resolveSleep) {
-                resolveSleep();
-                resolveSleep = null;
-            }
-        }
+function renderBoard(){
+ const set=new Set(S.called),last=S.called[S.called.length-1];
+ let h='';
+ for(let c=0;c<5;c++){
+  h+=`<b>${LET[c]}</b>`;
+  for(let k=1;k<=15;k++){const n=c*15+k;
+   h+=`<button data-n="${n}" class="${set.has(n)?'on':''} ${n===last?'last':''}" aria-label="${n}${set.has(n)?' ขานแล้ว':''}">${n}</button>`}}
+ $('board').innerHTML=h;}
 
-        // Promise-based Speech function
-        function speak(text, rate) {
-            return new Promise(resolve => {
-                if (!('speechSynthesis' in window)) {
-                    return resolve();
-                }
+function renderNow(pop){
+ const n=S.called[S.called.length-1];
+ $('nowL').textContent=n?letter(n):'–';$('nowN').textContent=n||'–';
+ $('nowSay').textContent=n?words(n):(S.called.length?'':'กด “เริ่มขาน” เพื่อเริ่มเกม');
+ $('cnt').textContent=`ขานแล้ว ${S.called.length} / 75`;
+ $('recent').innerHTML=S.called.slice(-5).reverse().map(x=>`<span>${x}</span>`).join('');
+ if(pop){const el=$('now');el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}}
 
-                window.speechSynthesis.cancel(); // Cancel ongoing speech
-                
-                currentUtterance = new SpeechSynthesisUtterance(text);
-                currentUtterance.lang = 'th-TH';
-                currentUtterance.rate = rate;
-                
-                currentUtterance.onend = () => {
-                    currentUtterance = null;
-                    resolve();
-                };
-                
-                currentUtterance.onerror = () => {
-                    currentUtterance = null;
-                    resolve();
-                };
-                
-                window.speechSynthesis.speak(currentUtterance);
-            });
-        }
+function renderStatus(){
+ const set=new Set(S.called);
+ if(!S.players.length){$('pstat').innerHTML='<p class="hint">ยังไม่มีผู้เล่น เพิ่มชื่อและหมายเลขแผงได้ที่แท็บ “ผู้เล่น”</p>';return}
+ const rows=[];
+ for(const p of S.players)for(const c of p.cards){const g=S.cards[c];
+  if(!g){rows.push({p,c,miss:99,html:`<div class="ctitle"><span>แผง ${esc(c)}</span></div><p class="st">ยังไม่มีเลขของแผงนี้ในระบบ</p>`});continue}
+  const e=evalCard(g,set);
+  rows.push({p,c,miss:e.miss,html:`<div class="ctitle"><span>แผง ${esc(c)}</span><span class="st ${e.miss===0?'win':e.miss===1?'near':''}">${e.miss===0?'บิงโก!':'ขาดอีก '+e.miss}</span></div>`+miniHTML(g,set,e.win)})}
+ const byP=S.players.map(p=>{const r=rows.filter(x=>x.p===p);const best=Math.min(99,...r.map(x=>x.miss));return{p,r,best}});
+ byP.sort((a,b)=>a.best-b.best);
+ $('pstat').innerHTML='<div class="plist">'+byP.map(({p,r,best})=>`<div class="pc ${best===0?'win':''}"><h3>${esc(callName(p.name))}</h3>${r.map(x=>x.html).join('')||'<p class="st">ยังไม่ได้เลือกแผง</p>'}</div>`).join('')+'</div>';}
 
-        // Main Loop
-        async function startAuto() {
-            if (isPlaying || availableNumbers.length === 0) return;
-            isPlaying = true;
-            updateUI();
+function renderPlayers(){
+ $('plist').innerHTML=S.players.length?S.players.map((p,i)=>`<div class="item"><div><strong>${esc(callName(p.name))}</strong><div class="chips">${p.cards.map(c=>`<span class="${S.cards[c]?'':'bad'}">แผง ${esc(c)}</span>`).join('')||'<span class="bad">ไม่มีแผง</span>'}</div></div><div class="row"><button data-edit="${i}">แก้ไข</button><button class="hot" data-del="${i}">ลบ</button></div></div>`).join(''):'<p class="hint">ยังไม่มีผู้เล่น</p>';}
 
-            // Wake up speech engine (browser requirement)
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.resume();
-            }
+function renderCards(){
+ const ids=Object.keys(S.cards).sort((a,b)=>a-b);
+ $('ccount').textContent=`แผงในระบบ (${ids.length} แผง)`;
+ const owner=c=>S.players.filter(p=>p.cards.includes(c)).map(p=>callName(p.name)).join(', ');
+ $('clist').innerHTML=ids.length?ids.map(c=>`<div class="pc"><div class="ctitle"><span>แผง ${esc(c)}</span><button data-cdel="${esc(c)}" style="min-height:40px;padding:2px 12px">ลบ</button></div><p class="st">${owner(c)?esc(owner(c)):'ยังไม่มีผู้เล่น'}</p>${miniHTML(S.cards[c],new Set())}</div>`).join(''):'<p class="hint">ยังไม่มีแผง นำเข้าจาก CSV หรือสร้างแผงสุ่มด้านบน</p>';}
 
-            while (isPlaying && availableNumbers.length > 0) {
-                // Randomly pick a number
-                const randIndex = Math.floor(Math.random() * availableNumbers.length);
-                const num = availableNumbers.splice(randIndex, 1)[0];
-                calledNumbers.push(num);
+function renderAll(){renderNow();renderBoard();renderStatus();renderPlayers();renderCards();syncCtl()}
 
-                // Update UI state inside loop so buttons like Bingo become active
-                updateCounter();
-                updateUI();
+function syncCtl(){
+ for(const b of $('speed').children)b.setAttribute('aria-pressed',b.dataset.v===S.speed);
+ for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.v===S.mode);
+ $('pattern').value=S.pattern;
+ const full=S.called.length>=75;
+ $('bStart').textContent=run.on?'⏸ หยุดชั่วคราว':(S.called.length?'▶ ขานต่อ':'▶ เริ่มขาน');
+ $('bStart').className='big '+(run.on?'hot':'pri');
+ $('bStart').hidden=S.mode!=='auto';
+ $('bStart').disabled=full&&!run.on;
+ $('bNext').disabled=full||busy;$('bNext').className=S.mode==='manual'?'pri':'';
+ $('bUndo').disabled=!S.called.length||run.on;$('bRepeat').disabled=!S.called.length;}
 
-                // Update Display
-                document.getElementById('current-number').innerText = num;
-                const cell = document.getElementById(`cell-${num}`);
-                if (cell) cell.classList.add('called');
+/* ---------- dialogs ---------- */
+function dialog(html,buttons){return new Promise(res=>{
+ $('dlgBody').innerHTML=html+'<div class="row">'+buttons.map((b,i)=>`<button data-i="${i}" class="${b.cls||''}" style="min-width:140px;font-size:22px">${b.t}</button>`).join('')+'</div>';
+ $('dlg').hidden=false;
+ $('dlgBody').querySelector('.row').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('dlg').hidden=true;res(+b.dataset.i)};
+ $('dlgBody').querySelector('.row button').focus()})}
+const ask=(msg,yes='ตกลง',cls='hot')=>dialog(`<div class="sub">${msg}</div>`,[{t:'ยกเลิก'},{t:yes,cls}]).then(i=>i===1);
 
-                // Prepare Thai Speech
-                const thaiWord = numberToThai(num);
-                const textToSpeak = `เลข ${thaiWord} ... ย้ำอีกครั้ง เลข ${thaiWord}`; 
+/* ---------- game flow ---------- */
+const run={on:false,tok:0};let busy=false;
+function remaining(){const s=new Set(S.called);const r=[];for(let n=1;n<=75;n++)if(!s.has(n))r.push(n);return r}
 
-                // Speak and await completion
-                await speak(textToSpeak, currentSpeed.rate);
+async function callNumber(n,tok){
+ busy=true;S.called.push(n);save();renderNow(true);renderBoard();renderStatus();syncCtl();
+ await sayTwice(words(n),tok);
+ busy=false;syncCtl();
+ await checkWinners(tok);}
 
-                // Check if stopped during speech
-                if (!isPlaying) break;
+async function checkWinners(tok){
+ const set=new Set(S.called);const fresh=[];
+ for(const p of S.players)for(const c of p.cards){const g=S.cards[c];if(!g)continue;const k=p.id+'|'+c;
+  const e=evalCard(g,set);if(e.win&&!S.won.includes(k)){S.won.push(k);fresh.push({p,c,g,e})}}
+ if(!fresh.length)return false;save();
+ const wasOn=run.on;stop();
+ for(const w of fresh){
+  const msg=`${callName(w.p.name)} บิงโก แผงหมายเลข ${w.c}`;
+  const body=`<div class="ttl">🎉 ${esc(callName(w.p.name))} บิงโก!</div><div class="sub">แผงหมายเลข ${esc(w.c)}</div>${miniHTML(w.g,set,w.e.win)}<p class="hint">ช่องที่มีกรอบสีทองคือแถวที่บิงโก โปรดตรวจกับแผงจริง</p>`;
+  const btns=[{t:'🔊 ประกาศซ้ำ'},{t:wasOn?'เล่นต่อ':'ปิด',cls:'pri'},{t:'🔄 เริ่มเกมใหม่',cls:'hot'}];
+  const t=run.tok;say(msg).then(()=>t===run.tok&&sleep(700)).then(()=>t===run.tok&&say(msg));
+  let i=await dialog(body,btns);
+  while(i===0){run.tok++;hush();const p=dialog(body,btns);await say(msg);i=await p}
+  if(i===2){run.tok++;hush();newGame();return true}}
+ hush();
+ if(wasOn)start();
+ return true;}
 
-                // Wait based on speed setting
-                await sleep(currentSpeed.delay);
-            }
+async function loop(){
+ const tok=run.tok;
+ while(run.on&&tok===run.tok){
+  const r=remaining();if(!r.length){stop();if(await dialog('<div class="sub">ขานครบ 75 หมายเลขแล้ว</div>',[{t:'ปิด'},{t:'🔄 เริ่มเกมใหม่',cls:'hot'}])===1)newGame();break}
+  await callNumber(r[Math.floor(Math.random()*r.length)],tok);
+  if(!run.on||tok!==run.tok)break;
+  await sleep(SPEED[S.speed].wait);}}
+function start(){run.on=true;run.tok++;syncCtl();loop()}
+function stop(){run.on=false;run.tok++;hush();busy=false;syncCtl()}
 
-            // End of game
-            if (availableNumbers.length === 0) {
-                isPlaying = false;
-                document.getElementById('current-number').innerText = "จบเกม";
-                await speak("จบเกมบิงโกแล้วครับ", currentSpeed.rate);
-            }
-            updateUI();
-        }
+$('bStart').onclick=()=>run.on?stop():start();
+$('bNext').onclick=()=>{if(busy)return;const r=remaining();if(!r.length)return;stop();callNumber(r[Math.floor(Math.random()*r.length)],run.tok)};
+$('bRepeat').onclick=()=>{const n=S.called[S.called.length-1];if(!n)return;const wasOn=run.on;if(wasOn)stop();hush();sayTwice(words(n),run.tok).then(()=>{if(wasOn)start()})};
+$('bUndo').onclick=async()=>{const n=S.called[S.called.length-1];if(!n)return;
+ if(!await ask(`ย้อนเลข ${n} กลับเป็นยังไม่ขาน?`,'ย้อนเลข'))return;
+ S.called.pop();const set=new Set(S.called);
+ S.won=S.won.filter(k=>{const[pid,c]=k.split('|');const g=S.cards[c];return g&&evalCard(g,set).win});
+ save();renderAll()};
+function newGame(){stop();S.called=[];S.won=[];save();renderAll();scrollTo(0,0)}
+$('bNew').onclick=async()=>{if(!S.called.length){newGame();return}
+ const wasOn=run.on;stop();
+ if(!await ask('เริ่มเกมใหม่?<br><span class="hint">เลขที่ขานแล้วจะถูกล้าง ส่วนรายชื่อผู้เล่นและแผงยังอยู่ครบ</span>','เริ่มเกมใหม่')){if(wasOn)start();return}
+ newGame()};
+$('board').onclick=async e=>{const b=e.target.closest('button[data-n]');if(!b||busy)return;const n=+b.dataset.n;
+ if(S.called.includes(n))return;
+ const wasOn=run.on;stop();
+ if(!await ask(`ขานเลข ${letter(n)} ${n} ?`,'ขานเลขนี้','pri')){if(wasOn)start();return}
+ await callNumber(n,run.tok)};
+$('speed').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.speed=b.dataset.v;save();syncCtl()};
+$('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.v;if(S.mode==='manual')stop();save();syncCtl()};
+$('pattern').onchange=e=>{S.pattern=e.target.value;const set=new Set(S.called);
+ S.won=S.won.filter(k=>{const c=k.split('|')[1];return S.cards[c]&&evalCard(S.cards[c],set).win});save();renderStatus();checkWinners(run.tok)};
 
-        // Stop functionality
-        function stopBingo() {
-            isPlaying = false;
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-            }
-            cancelSleep();
-            updateUI();
-        }
+/* ---------- tabs ---------- */
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ for(const x of document.querySelectorAll('nav button'))x.removeAttribute('aria-current');b.setAttribute('aria-current','page');
+ for(const id of['play','players','cards'])$(id).hidden=id!==b.dataset.tab;renderAll();scrollTo(0,0)};
 
-        // Reset functionality
-        function resetBingo() {
-            stopBingo();
-            availableNumbers = Array.from({length: MAX_NUMBER}, (_, i) => i + 1);
-            calledNumbers = [];
-            document.getElementById('current-number').innerText = "-";
-            updateCounter();
-            renderGrid();
-            updateUI();
-        }
+/* ---------- players ---------- */
+let editing=-1;
+const parseIds=s=>[...new Set(s.split(/[\s,/;]+/).map(x=>x.trim()).filter(Boolean).map(x=>String(parseInt(x,10))).filter(x=>x!=='NaN'))];
+$('pform').onsubmit=e=>{e.preventDefault();const name=$('pname').value.trim().replace(/^คุณ\s*/,'');
+ if(!name){$('pmsg').textContent='กรุณาใส่ชื่อผู้เล่น';$('pname').focus();return}
+ const cards=parseIds($('pcards').value);
+ const taken=cards.filter(c=>S.players.some((p,i)=>i!==editing&&p.cards.includes(c)));
+ if(editing>=0){Object.assign(S.players[editing],{name,cards});editing=-1;$('psave').textContent='เพิ่มผู้เล่น'}
+ else S.players.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,cards});
+ const missing=cards.filter(c=>!S.cards[c]);
+ $('pmsg').textContent=`บันทึก${callName(name)}แล้ว`+(missing.length?` · แผง ${missing.join(', ')} ยังไม่มีเลขในระบบ`:'')+(taken.length?` · แผง ${taken.join(', ')} มีผู้เล่นคนอื่นใช้อยู่ด้วย`:'');
+ $('pname').value='';$('pcards').value='';$('pname').focus();save();renderPlayers();renderStatus()};
+$('plist').onclick=async e=>{const d=e.target.closest('[data-del]'),ed=e.target.closest('[data-edit]');
+ if(d){const p=S.players[+d.dataset.del];if(!await ask(`ลบ${esc(callName(p.name))}?`,'ลบ'))return;S.players.splice(+d.dataset.del,1);save();renderPlayers();renderStatus()}
+ if(ed){editing=+ed.dataset.edit;const p=S.players[editing];$('pname').value=p.name;$('pcards').value=p.cards.join(', ');$('psave').textContent='บันทึกการแก้ไข';$('pname').focus()}};
+$('pclear').onclick=async()=>{if(!S.players.length||!await ask('ลบผู้เล่นทั้งหมด?','ลบทั้งหมด'))return;S.players=[];S.won=[];save();renderPlayers();renderStatus()};
 
-        // Announce Bingo functionality
-        async function announceBingo() {
-            stopBingo();
-            document.getElementById('current-number').innerText = "บิงโก!";
-            document.getElementById('display-card').classList.add('active');
-            await speak("บิงโก! บิงโก! มีผู้ชนะแล้วครับ", currentSpeed.rate);
-        }
+/* ---------- cards ---------- */
+function parseCSV(text){
+ const rows={},errs=[];
+ text.replace(/^﻿/,'').split(/\r?\n/).forEach((line,i)=>{
+  if(!line.trim())return;const c=line.split(/[,\t;]/).map(x=>x.trim().replace(/^"|"$/g,''));
+  if(!/^\d+$/.test(c[0]))return;
+  const id=String(parseInt(c[0],10)),r=parseInt(c[1],10);
+  if(!(r>=1&&r<=5)){errs.push(`บรรทัด ${i+1}: เลขแถวต้องเป็น 1–5`);return}
+  const v=[0,1,2,3,4].map(k=>{const x=(c[2+k]||'').trim();if(!x)return(r===3&&k===2)?0:null;return /^(free|ฟรี|\*|★|0)$/i.test(x)?0:parseInt(x,10)});
+  if(v.some(x=>x!==null&&(isNaN(x)||x<0||x>75))){errs.push(`บรรทัด ${i+1}: ใส่ได้เฉพาะเลข 1–75`);return}
+  (rows[id]=rows[id]||[])[r-1]=v});
+ const cards={};let skipped=0;
+ for(const id in rows){const R=rows[id];
+  if(R.filter(Boolean).every(v=>v.every(x=>x===null||x===0))){skipped++;continue}
+  if(R.filter(Boolean).length!==5){errs.push(`แผง ${id}: มีไม่ครบ 5 แถว`);continue}
+  if(R.some(v=>v.includes(null))){errs.push(`แผง ${id}: กรอกเลขยังไม่ครบ 24 ช่อง (ยังไม่นำเข้า)`);continue}
+  const g=R.flat();const nums=g.filter(Boolean);if(new Set(nums).size!==nums.length)errs.push(`แผง ${id}: มีเลขซ้ำในแผง (นำเข้าให้แล้ว โปรดตรวจ)`);
+  g.forEach((n,i)=>{if(n&&(Math.floor((n-1)/15)!==i%5))errs.push(`แผง ${id}: เลข ${n} อยู่ผิดคอลัมน์ ${LET[i%5]} (นำเข้าให้แล้ว)`)});
+  cards[id]=g}
+ if(skipped)errs.unshift(`ข้าม ${skipped} แผงที่ยังไม่ได้กรอกเลข`);
+ return{cards,errs};}
+function doImport(text){const{cards,errs}=parseCSV(text);const n=Object.keys(cards).length;
+ Object.assign(S.cards,cards);save();renderCards();renderPlayers();renderStatus();
+ $('imsg').innerHTML=(n?`<b style="color:var(--green)">นำเข้าแล้ว ${n} แผง</b>`:'<b style="color:var(--red2)">ไม่พบแผงที่นำเข้าได้</b>')+(errs.length?'<br>'+errs.slice(0,12).map(esc).join('<br>')+(errs.length>12?`<br>…และอีก ${errs.length-12} รายการ`:''):'');}
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>doImport(r.result);r.readAsText(f,'utf-8');e.target.value=''};
+$('bImport').onclick=()=>doImport($('paste').value);
+$('copyT').onclick=async()=>{try{await navigator.clipboard.writeText(TEMPLATE);$('imsg').textContent='คัดลอกตัวอย่างแล้ว นำไปวางใน Excel หรือ Google Sheets ได้เลย'}catch(e){$('paste').value=TEMPLATE;$('imsg').textContent='ใส่ตัวอย่างไว้ในช่องด้านล่างแล้ว'}};
+$('bGen').onclick=async()=>{const N=Math.min(500,Math.max(1,parseInt($('gcount').value,10)||30));
+ if(Object.keys(S.cards).length&&!await ask(`สร้างแผงสุ่ม 1–${N}? แผงหมายเลขเดียวกันที่มีอยู่จะถูกแทนที่`,'สร้าง','pri'))return;
+ for(let id=1;id<=N;id++){const cols=[0,1,2,3,4].map(c=>{const p=[...Array(15)].map((_,k)=>c*15+k+1);for(let i=14;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}return p.slice(0,5)});
+  const g=[];for(let r=0;r<5;r++)for(let c=0;c<5;c++)g.push(r===2&&c===2?0:cols[c][r]);S.cards[id]=g}
+ save();renderCards();renderPlayers();renderStatus();$('imsg').textContent=''};
+$('clist').onclick=async e=>{const b=e.target.closest('[data-cdel]');if(!b)return;const c=b.dataset.cdel;
+ if(!await ask(`ลบแผง ${esc(c)}?`,'ลบ'))return;delete S.cards[c];save();renderCards();renderPlayers();renderStatus()};
+$('cclear').onclick=async()=>{if(!Object.keys(S.cards).length||!await ask('ลบแผงทั้งหมด?','ลบทั้งหมด'))return;S.cards={};S.won=[];save();renderAll()};
 
-        // Fullscreen Toggle
-        function toggleFullscreen() {
-            if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen().catch(err => {
-                    console.log(`Error attempting to enable fullscreen: ${err.message}`);
-                });
-            } else {
-                if (document.exitFullscreen) {
-                    document.exitFullscreen();
-                }
-            }
-        }
-
-        // Start initialization on window load
-        window.onload = init;
-    </script>
+addEventListener('resize',()=>renderBoard());
+renderAll();
+}
+</script>
 </body>
 </html>
