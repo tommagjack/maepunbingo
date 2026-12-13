@@ -157,7 +157,7 @@ nav button[aria-current=page]{background:#fff;color:var(--red)}
 <label>หมายเลขแผง (คั่นด้วย , หรือ /)<input id="pcards" placeholder="เช่น 5, 21, 16" inputmode="numeric" autocomplete="off"></label>
 <button class="pri" type="submit" id="psave">เพิ่มผู้เล่น</button>
 </form>
-<p class="hint" id="pmsg">ระบบจะเติม “คุณ” หน้าชื่อให้เองตอนประกาศ แผงที่ยังไม่มีในระบบจะขีดฆ่าไว้ ให้ไปเพิ่มที่แท็บ “แผงบิงโก”</p>
+<p class="hint" id="pmsg">ระบบจะเติม “คุณ” หน้าชื่อให้เองตอนประกาศ แผงที่ยังไม่มีในระบบจะขีดฆ่าไว้ ดูเลขของแต่ละแผงได้ที่แท็บ “แผงบิงโก”</p>
 </section>
 <section class="box">
 <div class="row" style="justify-content:space-between"><h2>รายชื่อผู้เล่น</h2><button id="pclear">ลบผู้เล่นทั้งหมด</button></div>
@@ -167,24 +167,8 @@ nav button[aria-current=page]{background:#fff;color:var(--red)}
 
 <main id="cards" class="wrap page" hidden>
 <section class="box">
-<h2>นำเข้าแผงบิงโกจาก CSV</h2>
-<p class="hint">รูปแบบ: หนึ่งบรรทัดต่อหนึ่งแถวของแผง คอลัมน์ <b>แผง, แถว, B, I, N, G, O</b> (แถว 1–5) ช่องกลางแถว 3 ใส่ FREE หรือเว้นว่าง นำเข้าซ้ำหมายเลขเดิมจะเขียนทับแผงเดิม</p>
-<div class="row">
-<label class="hot" style="display:inline-grid;place-items:center;min-height:52px;padding:0 18px;border-radius:14px;font-weight:600;cursor:pointer;color:#fff">📂 เลือกไฟล์ CSV<input type="file" id="file" accept=".csv,text/csv,.txt" hidden></label>
-<button id="copyT">คัดลอกตัวอย่าง CSV</button>
-</div>
-<p class="lbl" style="margin-top:14px"><label for="paste">หรือวางข้อความ CSV / คัดลอกจาก Excel มาวางที่นี่</label></p>
-<textarea id="paste" rows="6" style="width:100%;font-family:inherit" placeholder="แผง,แถว,B,I,N,G,O&#10;1,1,6,17,40,47,62&#10;..."></textarea>
-<div class="row" style="margin-top:10px"><button class="pri" id="bImport">นำเข้าข้อความที่วาง</button></div>
-<p id="imsg" class="hint"></p>
-</section>
-<section class="box">
-<h2>สร้างแผงสุ่มสำหรับทดลอง</h2>
-<div class="row"><label for="gcount">สร้างแผงหมายเลข 1 ถึง</label><input id="gcount" type="number" min="1" max="500" value="30" style="width:120px"><button id="bGen">สร้างแผงสุ่ม</button></div>
-<p class="hint">ใช้ทดลองระบบเท่านั้น ตอนเล่นจริงให้นำเข้าเลขจากแผงที่พิมพ์แจกจริง</p>
-</section>
-<section class="box">
-<div class="row" style="justify-content:space-between"><h2 id="ccount">แผงในระบบ</h2><button id="cclear">ลบแผงทั้งหมด</button></div>
+<div class="row" style="justify-content:space-between"><h2 id="ccount">แผงบิงโก</h2></div>
+<p class="hint">แผงทั้งหมดฝังอยู่ในระบบ ทุกเครื่องที่เปิดหน้านี้จะเห็นเลขชุดเดียวกัน ไม่ต้องนำเข้าเอง ถ้าต้องการแก้เลขในแผง ให้แก้ที่ไฟล์ CSV แล้วอัปเดตระบบ</p>
 <div class="plist" id="clist"></div>
 </section>
 </main>
@@ -203,26 +187,17 @@ nav button[aria-current=page]{background:#fff;color:var(--red)}
 {
 const D=['ศูนย์','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'];
 const LET='BINGO';
-const TEMPLATE=`แผง,แถว,B,I,N,G,O
-1,1,6,17,40,47,62
-1,2,3,29,31,52,69
-1,3,7,24,FREE,59,67
-1,4,11,30,34,60,61
-1,5,1,21,44,49,70
-2,1,2,16,34,52,65
-2,2,4,25,31,48,69
-2,3,11,29,FREE,54,71
-2,4,13,22,33,47,63
-2,5,10,30,35,55,62`;
 const SPEED={slow:{rate:.75,gap:1400,wait:9000},mid:{rate:.9,gap:900,wait:6000},fast:{rate:1.05,gap:550,wait:3500}};
 const KEY='bingo-th-v1';
+const CARDS={"1":[11,21,38,60,64,5,30,43,51,70,4,16,0,54,65,9,24,44,56,63,12,29,35,50,62],"2":[7,28,36,57,72,14,21,40,54,64,13,20,0,59,68,15,27,38,60,65,11,23,42,56,71],"3":[6,22,34,53,70,11,17,31,56,71,4,30,0,51,73,12,21,44,46,62,8,24,39,50,65],"4":[10,26,32,49,69,11,22,38,47,72,4,17,0,59,61,15,18,34,58,64,8,20,44,55,63],"5":[9,26,40,55,67,11,18,43,53,62,8,27,0,57,75,14,20,33,60,65,7,22,34,47,68],"6":[13,25,37,50,67,12,26,40,58,65,3,24,0,53,69,10,22,31,56,75,8,19,33,49,68],"7":[3,17,35,50,63,11,29,43,52,65,1,19,0,53,74,14,21,33,56,61,7,22,38,48,71],"8":[4,19,39,50,70,13,26,36,49,72,1,16,0,57,69,10,28,32,55,61,8,24,45,47,64],"9":[8,30,44,59,68,4,18,35,58,74,1,20,0,50,64,5,24,42,53,67,2,27,37,56,69],"10":[3,23,39,49,66,15,17,36,56,70,8,29,0,50,68,10,28,42,48,73,4,30,41,54,62],"11":[12,25,41,51,62,3,30,37,54,66,7,21,0,56,74,1,26,35,50,69,10,17,45,47,64],"12":[12,29,37,58,75,3,30,31,59,69,10,23,0,55,61,9,24,43,46,64,13,17,35,48,67],"13":[4,23,43,46,64,12,17,44,56,73,5,28,0,57,75,14,19,37,49,72,1,24,34,59,61],"14":[2,19,34,47,67,7,28,36,56,62,6,24,0,59,69,14,22,39,54,68,1,21,31,57,64],"15":[10,20,35,46,75,8,22,36,49,72,6,24,0,51,61,4,30,44,54,69,14,29,43,60,64],"16":[9,30,44,57,75,10,16,34,50,67,2,25,0,47,72,15,19,39,52,61,5,27,33,49,63],"17":[8,18,32,46,70,5,21,33,51,71,2,23,0,54,69,11,30,37,60,66,9,16,39,58,73],"18":[7,16,36,48,62,2,21,45,54,64,9,19,0,59,68,15,29,38,47,65,8,30,42,50,71],"19":[8,25,39,54,66,10,17,42,52,63,7,26,0,56,74,15,19,32,59,73,5,21,40,46,67],"20":[1,16,31,46,70,5,17,33,47,64,3,18,0,49,63,4,19,34,48,62,8,20,35,50,61],"21":[13,20,43,53,71,14,23,42,49,72,10,19,0,55,70,3,22,37,48,63,6,27,39,52,66],"22":[7,26,45,48,73,12,24,33,51,75,2,21,0,50,65,11,17,36,49,61,5,19,32,57,64],"23":[8,28,35,47,69,5,17,41,49,71,2,19,0,59,70,13,16,45,46,73,1,26,44,60,62],"24":[7,17,41,51,74,5,23,35,48,72,9,29,0,59,63,13,25,32,52,66,1,19,38,50,73],"25":[4,28,36,55,70,13,21,40,53,71,1,20,0,57,73,10,27,38,60,62,8,23,42,47,65],"26":[7,22,37,57,67,14,17,40,54,62,13,30,0,59,75,15,21,31,60,65,11,24,33,56,68],"27":[9,25,44,50,67,11,26,35,49,65,8,24,0,57,69,14,22,42,55,75,7,19,37,47,68],"28":[13,30,39,53,72,12,18,36,56,64,3,20,0,51,68,10,24,32,46,65,8,27,45,50,71],"29":[8,19,40,50,70,4,26,43,58,72,1,16,0,53,69,5,28,33,56,61,2,24,34,49,64],"30":[6,26,34,59,68,11,18,31,58,74,4,27,0,52,64,12,20,44,53,67,8,22,39,56,69]};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 let S={cards:{},players:[],called:[],speed:'mid',mode:'auto',pattern:'all',won:[]};
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
 if(S.pattern!=='full')S.pattern='all';
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+S.cards=CARDS;
+const save=()=>{try{const{cards,...rest}=S;localStorage.setItem(KEY,JSON.stringify(rest))}catch(e){}};
 
 const letter=n=>LET[Math.floor((n-1)/15)];
 const words=n=>n<10?'เบอร์ '+D[n]:D[Math.floor(n/10)]+' '+D[n%10];
@@ -295,9 +270,9 @@ function renderPlayers(){
 
 function renderCards(){
  const ids=Object.keys(S.cards).sort((a,b)=>a-b);
- $('ccount').textContent=`แผงในระบบ (${ids.length} แผง)`;
+ $('ccount').textContent=`แผงบิงโก ${ids.length} แผง (หมายเลข ${ids[0]}–${ids[ids.length-1]})`;
  const owner=c=>S.players.filter(p=>p.cards.includes(c)).map(p=>callName(p.name)).join(', ');
- $('clist').innerHTML=ids.length?ids.map(c=>`<div class="pc"><div class="ctitle"><span>แผง ${esc(c)}</span><button data-cdel="${esc(c)}" style="min-height:40px;padding:2px 12px">ลบ</button></div><p class="st">${owner(c)?esc(owner(c)):'ยังไม่มีผู้เล่น'}</p>${miniHTML(S.cards[c],new Set())}</div>`).join(''):'<p class="hint">ยังไม่มีแผง นำเข้าจาก CSV หรือสร้างแผงสุ่มด้านบน</p>';}
+ $('clist').innerHTML=ids.length?ids.map(c=>`<div class="pc"><div class="ctitle"><span>แผง ${esc(c)}</span></div><p class="st">${owner(c)?esc(owner(c)):'ยังไม่มีผู้เล่น'}</p>${miniHTML(S.cards[c],new Set())}</div>`).join(''):'';}
 
 function renderAll(){renderNow();renderBoard();renderStatus();renderPlayers();renderCards();syncCtl()}
 
@@ -405,40 +380,6 @@ $('plist').onclick=async e=>{const d=e.target.closest('[data-del]'),ed=e.target.
 $('pclear').onclick=async()=>{if(!S.players.length||!await ask('ลบผู้เล่นทั้งหมด?','ลบทั้งหมด'))return;S.players=[];S.won=[];save();renderPlayers();renderStatus()};
 
 /* ---------- cards ---------- */
-function parseCSV(text){
- const rows={},errs=[];
- text.replace(/^﻿/,'').split(/\r?\n/).forEach((line,i)=>{
-  if(!line.trim())return;const c=line.split(/[,\t;]/).map(x=>x.trim().replace(/^"|"$/g,''));
-  if(!/^\d+$/.test(c[0]))return;
-  const id=String(parseInt(c[0],10)),r=parseInt(c[1],10);
-  if(!(r>=1&&r<=5)){errs.push(`บรรทัด ${i+1}: เลขแถวต้องเป็น 1–5`);return}
-  const v=[0,1,2,3,4].map(k=>{const x=(c[2+k]||'').trim();if(!x)return(r===3&&k===2)?0:null;return /^(free|ฟรี|\*|★|0)$/i.test(x)?0:parseInt(x,10)});
-  if(v.some(x=>x!==null&&(isNaN(x)||x<0||x>75))){errs.push(`บรรทัด ${i+1}: ใส่ได้เฉพาะเลข 1–75`);return}
-  (rows[id]=rows[id]||[])[r-1]=v});
- const cards={};let skipped=0;
- for(const id in rows){const R=rows[id];
-  if(R.filter(Boolean).every(v=>v.every(x=>x===null||x===0))){skipped++;continue}
-  if(R.filter(Boolean).length!==5){errs.push(`แผง ${id}: มีไม่ครบ 5 แถว`);continue}
-  if(R.some(v=>v.includes(null))){errs.push(`แผง ${id}: กรอกเลขยังไม่ครบ 24 ช่อง (ยังไม่นำเข้า)`);continue}
-  const g=R.flat();const nums=g.filter(Boolean);if(new Set(nums).size!==nums.length)errs.push(`แผง ${id}: มีเลขซ้ำในแผง (นำเข้าให้แล้ว โปรดตรวจ)`);
-  g.forEach((n,i)=>{if(n&&(Math.floor((n-1)/15)!==i%5))errs.push(`แผง ${id}: เลข ${n} อยู่ผิดคอลัมน์ ${LET[i%5]} (นำเข้าให้แล้ว)`)});
-  cards[id]=g}
- if(skipped)errs.unshift(`ข้าม ${skipped} แผงที่ยังไม่ได้กรอกเลข`);
- return{cards,errs};}
-function doImport(text){const{cards,errs}=parseCSV(text);const n=Object.keys(cards).length;
- Object.assign(S.cards,cards);save();renderCards();renderPlayers();renderStatus();
- $('imsg').innerHTML=(n?`<b style="color:var(--green)">นำเข้าแล้ว ${n} แผง</b>`:'<b style="color:var(--red2)">ไม่พบแผงที่นำเข้าได้</b>')+(errs.length?'<br>'+errs.slice(0,12).map(esc).join('<br>')+(errs.length>12?`<br>…และอีก ${errs.length-12} รายการ`:''):'');}
-$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>doImport(r.result);r.readAsText(f,'utf-8');e.target.value=''};
-$('bImport').onclick=()=>doImport($('paste').value);
-$('copyT').onclick=async()=>{try{await navigator.clipboard.writeText(TEMPLATE);$('imsg').textContent='คัดลอกตัวอย่างแล้ว นำไปวางใน Excel หรือ Google Sheets ได้เลย'}catch(e){$('paste').value=TEMPLATE;$('imsg').textContent='ใส่ตัวอย่างไว้ในช่องด้านล่างแล้ว'}};
-$('bGen').onclick=async()=>{const N=Math.min(500,Math.max(1,parseInt($('gcount').value,10)||30));
- if(Object.keys(S.cards).length&&!await ask(`สร้างแผงสุ่ม 1–${N}? แผงหมายเลขเดียวกันที่มีอยู่จะถูกแทนที่`,'สร้าง','pri'))return;
- for(let id=1;id<=N;id++){const cols=[0,1,2,3,4].map(c=>{const p=[...Array(15)].map((_,k)=>c*15+k+1);for(let i=14;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}return p.slice(0,5)});
-  const g=[];for(let r=0;r<5;r++)for(let c=0;c<5;c++)g.push(r===2&&c===2?0:cols[c][r]);S.cards[id]=g}
- save();renderCards();renderPlayers();renderStatus();$('imsg').textContent=''};
-$('clist').onclick=async e=>{const b=e.target.closest('[data-cdel]');if(!b)return;const c=b.dataset.cdel;
- if(!await ask(`ลบแผง ${esc(c)}?`,'ลบ'))return;delete S.cards[c];save();renderCards();renderPlayers();renderStatus()};
-$('cclear').onclick=async()=>{if(!Object.keys(S.cards).length||!await ask('ลบแผงทั้งหมด?','ลบทั้งหมด'))return;S.cards={};S.won=[];save();renderAll()};
 
 addEventListener('resize',()=>renderBoard());
 renderAll();
