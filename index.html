@@ -145,19 +145,25 @@ nav button[aria-current=page]{background:#fff;color:var(--red)}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chips span{background:var(--gold);color:#1d1512;border-radius:999px;padding:2px 12px;font-weight:700}
 .chips span.bad{background:var(--gray);color:var(--grayink);text-decoration:line-through}
-.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end}
-@media(max-width:700px){.form{grid-template-columns:minmax(0,1fr)}}
+.form{display:grid;gap:14px}
 .form label{display:grid;gap:4px;font-weight:600}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
+.pick button{min-height:64px;padding:4px;font-size:26px;font-weight:800;line-height:1.05;border-radius:14px;background:var(--card);border:3px solid var(--line);display:grid;place-items:center}
+.pick button small{display:block;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.pick button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.pick button.taken{background:var(--gray);border-color:var(--gray);color:var(--grayink);opacity:.8}
 </style>
 <main id="players" class="wrap page" hidden>
 <section class="box">
 <h2>เพิ่มผู้เล่น</h2>
 <form class="form" id="pform">
 <label>ชื่อผู้เล่น<input id="pname" placeholder="เช่น แจ๊ค" autocomplete="off"></label>
-<label>หมายเลขแผง (คั่นด้วย , หรือ /)<input id="pcards" placeholder="เช่น 5, 21, 16" inputmode="numeric" autocomplete="off"></label>
-<button class="pri" type="submit" id="psave">เพิ่มผู้เล่น</button>
+<div><div class="lbl">กดเลือกหมายเลขแผง <span class="hint" id="psel">(ยังไม่ได้เลือก)</span></div>
+<div class="pick" id="pick" role="group" aria-label="หมายเลขแผง"></div>
+<p class="hint" style="margin:6px 0 0">กดซ้ำเพื่อยกเลิก แผงสีเทาคือมีผู้เล่นคนอื่นเลือกไปแล้ว</p></div>
+<div class="row"><button class="pri" type="submit" id="psave" style="min-width:200px;font-size:22px">เพิ่มผู้เล่น</button><button type="button" id="pcancel" hidden>ยกเลิกการแก้ไข</button></div>
 </form>
-<p class="hint" id="pmsg">ระบบจะเติม “คุณ” หน้าชื่อให้เองตอนประกาศ แผงที่ยังไม่มีในระบบจะขีดฆ่าไว้ ดูเลขของแต่ละแผงได้ที่แท็บ “แผงบิงโก”</p>
+<p class="hint" id="pmsg">ระบบจะเติม “คุณ” หน้าชื่อให้เองตอนประกาศ ดูเลขของแต่ละแผงได้ที่แท็บ “แผงบิงโก”</p>
 </section>
 <section class="box">
 <div class="row" style="justify-content:space-between"><h2>รายชื่อผู้เล่น</h2><button id="pclear">ลบผู้เล่นทั้งหมด</button></div>
@@ -189,7 +195,7 @@ const D=['ศูนย์','หนึ่ง','สอง','สาม','สี่'
 const LET='BINGO';
 const SPEED={slow:{rate:.75,gap:1400,wait:9000},mid:{rate:.9,gap:900,wait:6000},fast:{rate:1.05,gap:550,wait:3500}};
 const KEY='bingo-th-v1';
-const CARDS={"1":[11,21,38,60,64,5,30,43,51,70,4,16,0,54,65,9,24,44,56,63,12,29,35,50,62],"2":[7,28,36,57,72,14,21,40,54,64,13,20,0,59,68,15,27,38,60,65,11,23,42,56,71],"3":[6,22,34,53,70,11,17,31,56,71,4,30,0,51,73,12,21,44,46,62,8,24,39,50,65],"4":[10,26,32,49,69,11,22,38,47,72,4,17,0,59,61,15,18,34,58,64,8,20,44,55,63],"5":[9,26,40,55,67,11,18,43,53,62,8,27,0,57,75,14,20,33,60,65,7,22,34,47,68],"6":[13,25,37,50,67,12,26,40,58,65,3,24,0,53,69,10,22,31,56,75,8,19,33,49,68],"7":[3,17,35,50,63,11,29,43,52,65,1,19,0,53,74,14,21,33,56,61,7,22,38,48,71],"8":[4,19,39,50,70,13,26,36,49,72,1,16,0,57,69,10,28,32,55,61,8,24,45,47,64],"9":[8,30,44,59,68,4,18,35,58,74,1,20,0,50,64,5,24,42,53,67,2,27,37,56,69],"10":[3,23,39,49,66,15,17,36,56,70,8,29,0,50,68,10,28,42,48,73,4,30,41,54,62],"11":[12,25,41,51,62,3,30,37,54,66,7,21,0,56,74,1,26,35,50,69,10,17,45,47,64],"12":[12,29,37,58,75,3,30,31,59,69,10,23,0,55,61,9,24,43,46,64,13,17,35,48,67],"13":[4,23,43,46,64,12,17,44,56,73,5,28,0,57,75,14,19,37,49,72,1,24,34,59,61],"14":[2,19,34,47,67,7,28,36,56,62,6,24,0,59,69,14,22,39,54,68,1,21,31,57,64],"15":[10,20,35,46,75,8,22,36,49,72,6,24,0,51,61,4,30,44,54,69,14,29,43,60,64],"16":[9,30,44,57,75,10,16,34,50,67,2,25,0,47,72,15,19,39,52,61,5,27,33,49,63],"17":[8,18,32,46,70,5,21,33,51,71,2,23,0,54,69,11,30,37,60,66,9,16,39,58,73],"18":[7,16,36,48,62,2,21,45,54,64,9,19,0,59,68,15,29,38,47,65,8,30,42,50,71],"19":[8,25,39,54,66,10,17,42,52,63,7,26,0,56,74,15,19,32,59,73,5,21,40,46,67],"20":[1,16,31,46,70,5,17,33,47,64,3,18,0,49,63,4,19,34,48,62,8,20,35,50,61],"21":[13,20,43,53,71,14,23,42,49,72,10,19,0,55,70,3,22,37,48,63,6,27,39,52,66],"22":[7,26,45,48,73,12,24,33,51,75,2,21,0,50,65,11,17,36,49,61,5,19,32,57,64],"23":[8,28,35,47,69,5,17,41,49,71,2,19,0,59,70,13,16,45,46,73,1,26,44,60,62],"24":[7,17,41,51,74,5,23,35,48,72,9,29,0,59,63,13,25,32,52,66,1,19,38,50,73],"25":[4,28,36,55,70,13,21,40,53,71,1,20,0,57,73,10,27,38,60,62,8,23,42,47,65],"26":[7,22,37,57,67,14,17,40,54,62,13,30,0,59,75,15,21,31,60,65,11,24,33,56,68],"27":[9,25,44,50,67,11,26,35,49,65,8,24,0,57,69,14,22,42,55,75,7,19,37,47,68],"28":[13,30,39,53,72,12,18,36,56,64,3,20,0,51,68,10,24,32,46,65,8,27,45,50,71],"29":[8,19,40,50,70,4,26,43,58,72,1,16,0,53,69,5,28,33,56,61,2,24,34,49,64],"30":[6,26,34,59,68,11,18,31,58,74,4,27,0,52,64,12,20,44,53,67,8,22,39,56,69]};
+const CARDS={"1":[11,21,38,60,64,5,30,43,51,70,4,16,0,54,65,9,24,44,56,63,12,29,35,50,62],"2":[7,28,36,57,72,14,21,40,54,64,13,20,0,59,68,15,27,38,60,65,11,23,42,56,71],"3":[6,22,34,53,70,11,17,31,56,71,4,30,0,51,73,12,21,44,46,62,8,24,39,50,65],"4":[10,26,32,49,69,11,22,38,47,72,4,17,0,59,61,15,18,34,58,64,8,20,44,55,63],"5":[9,26,40,55,67,11,18,43,53,62,8,27,0,57,75,14,20,33,60,65,7,22,34,47,68],"6":[13,25,37,50,67,12,26,40,58,65,3,24,0,53,69,10,22,31,56,75,8,19,33,49,68],"7":[3,17,35,50,63,11,29,43,52,65,1,19,0,53,74,14,21,33,56,61,7,22,38,48,71],"8":[4,19,39,50,70,13,26,36,49,72,1,16,0,57,69,10,28,32,55,61,8,24,45,47,64],"9":[8,30,44,59,68,4,18,35,58,74,1,20,0,50,64,5,24,42,53,67,2,27,37,56,69],"10":[3,23,39,49,66,15,17,36,56,70,8,29,0,50,68,10,28,42,48,73,4,30,41,54,62],"11":[12,25,41,51,62,3,30,37,54,66,7,21,0,56,74,1,26,35,50,69,10,17,45,47,64],"12":[12,29,37,58,75,3,30,31,59,69,10,23,0,55,61,9,24,43,46,64,13,17,35,48,67],"13":[4,23,43,46,64,12,17,44,56,73,5,28,0,57,75,14,19,37,49,72,1,24,34,59,61],"14":[2,19,34,47,67,7,28,36,56,62,6,24,0,59,69,14,22,39,54,68,1,21,31,57,64],"15":[10,20,35,46,75,8,22,36,49,72,6,24,0,51,61,4,30,44,54,69,14,29,43,60,64],"16":[9,30,44,57,75,10,16,34,50,67,2,25,0,47,72,15,19,39,52,61,5,27,33,49,63],"17":[8,18,32,46,70,5,21,33,51,71,2,23,0,54,69,11,30,37,60,66,9,16,39,58,73],"18":[7,16,36,48,62,2,21,45,54,64,9,19,0,59,68,15,29,38,47,65,8,30,42,50,71],"19":[8,25,39,54,66,10,17,42,52,63,7,26,0,56,74,15,19,32,59,73,5,21,40,46,67],"20":[1,16,31,46,70,5,17,33,47,64,3,18,0,49,63,4,19,34,48,62,8,20,35,50,61],"21":[13,20,43,53,71,14,23,42,49,72,10,19,0,55,70,3,22,37,48,63,6,27,39,52,66],"22":[7,26,45,48,73,12,24,33,51,75,2,21,0,50,65,11,17,36,49,61,5,19,32,57,64],"23":[8,28,35,47,69,5,17,41,49,71,2,19,0,59,70,13,16,45,46,73,1,26,44,60,62],"24":[7,17,41,51,74,5,23,35,48,72,9,29,0,59,63,13,25,32,52,66,1,19,38,50,73],"25":[4,28,36,55,70,13,21,40,53,71,1,20,0,57,73,10,27,38,60,62,8,23,42,47,65],"26":[7,22,37,57,67,14,17,40,54,62,13,30,0,59,75,15,21,31,60,65,11,24,33,56,68],"27":[9,25,44,50,67,11,26,35,49,65,8,24,0,57,69,14,22,42,55,75,7,19,37,47,68],"28":[13,30,39,53,72,12,18,36,56,64,3,20,0,51,68,10,24,32,46,65,8,27,45,50,71],"29":[8,19,40,50,70,4,26,43,58,72,1,16,0,53,69,5,28,33,56,61,2,24,34,49,64],"30":[6,26,34,59,68,11,18,31,58,74,4,27,0,50,64,12,20,44,53,67,8,22,39,56,69]};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -274,7 +280,7 @@ function renderCards(){
  const owner=c=>S.players.filter(p=>p.cards.includes(c)).map(p=>callName(p.name)).join(', ');
  $('clist').innerHTML=ids.length?ids.map(c=>`<div class="pc"><div class="ctitle"><span>แผง ${esc(c)}</span></div><p class="st">${owner(c)?esc(owner(c)):'ยังไม่มีผู้เล่น'}</p>${miniHTML(S.cards[c],new Set())}</div>`).join(''):'';}
 
-function renderAll(){renderNow();renderBoard();renderStatus();renderPlayers();renderCards();syncCtl()}
+function renderAll(){if(typeof renderPick==='function')renderPick();renderNow();renderBoard();renderStatus();renderPlayers();renderCards();syncCtl()}
 
 function syncCtl(){
  for(const b of $('speed').children)b.setAttribute('aria-pressed',b.dataset.v===S.speed);
@@ -364,20 +370,29 @@ document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(
 
 /* ---------- players ---------- */
 let editing=-1;
-const parseIds=s=>[...new Set(s.split(/[\s,/;]+/).map(x=>x.trim()).filter(Boolean).map(x=>String(parseInt(x,10))).filter(x=>x!=='NaN'))];
+let picked=new Set();
+function renderPick(){
+ const ids=Object.keys(S.cards).sort((a,b)=>a-b);
+ const owner=c=>S.players.find((p,i)=>i!==editing&&p.cards.includes(c));
+ $('pick').innerHTML=ids.map(c=>{const o=owner(c),on=picked.has(c);
+  return `<button type="button" data-c="${esc(c)}" aria-pressed="${on}" class="${o&&!on?'taken':''}" ${o&&!on?'disabled':''} aria-label="แผง ${esc(c)}${o?' ของ'+esc(callName(o.name)):''}">${esc(c)}${o&&!on?`<small>${esc(o.name)}</small>`:''}</button>`}).join('');
+ const sel=[...picked].sort((a,b)=>a-b);
+ $('psel').textContent=sel.length?`(เลือกแล้ว ${sel.length} แผง: ${sel.join(', ')})`:'(ยังไม่ได้เลือก)';}
+$('pick').onclick=e=>{const b=e.target.closest('button[data-c]');if(!b||b.disabled)return;const c=b.dataset.c;picked.has(c)?picked.delete(c):picked.add(c);renderPick()};
+function resetForm(){editing=-1;picked=new Set();$('pname').value='';$('psave').textContent='เพิ่มผู้เล่น';$('pcancel').hidden=true;renderPick()}
+$('pcancel').onclick=()=>{resetForm();$('pmsg').textContent=''};
 $('pform').onsubmit=e=>{e.preventDefault();const name=$('pname').value.trim().replace(/^คุณ\s*/,'');
  if(!name){$('pmsg').textContent='กรุณาใส่ชื่อผู้เล่น';$('pname').focus();return}
- const cards=parseIds($('pcards').value);
- const taken=cards.filter(c=>S.players.some((p,i)=>i!==editing&&p.cards.includes(c)));
- if(editing>=0){Object.assign(S.players[editing],{name,cards});editing=-1;$('psave').textContent='เพิ่มผู้เล่น'}
+ if(!picked.size){$('pmsg').textContent='กรุณากดเลือกหมายเลขแผงอย่างน้อย 1 แผง';return}
+ const cards=[...picked].sort((a,b)=>a-b);
+ if(editing>=0)Object.assign(S.players[editing],{name,cards});
  else S.players.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,cards});
- const missing=cards.filter(c=>!S.cards[c]);
- $('pmsg').textContent=`บันทึก${callName(name)}แล้ว`+(missing.length?` · แผง ${missing.join(', ')} ยังไม่มีเลขในระบบ`:'')+(taken.length?` · แผง ${taken.join(', ')} มีผู้เล่นคนอื่นใช้อยู่ด้วย`:'');
- $('pname').value='';$('pcards').value='';$('pname').focus();save();renderPlayers();renderStatus()};
+ $('pmsg').textContent=`บันทึก${callName(name)} แผง ${cards.join(', ')} แล้ว`;
+ save();resetForm();renderPlayers();renderStatus();$('pname').focus()};
 $('plist').onclick=async e=>{const d=e.target.closest('[data-del]'),ed=e.target.closest('[data-edit]');
- if(d){const p=S.players[+d.dataset.del];if(!await ask(`ลบ${esc(callName(p.name))}?`,'ลบ'))return;S.players.splice(+d.dataset.del,1);save();renderPlayers();renderStatus()}
- if(ed){editing=+ed.dataset.edit;const p=S.players[editing];$('pname').value=p.name;$('pcards').value=p.cards.join(', ');$('psave').textContent='บันทึกการแก้ไข';$('pname').focus()}};
-$('pclear').onclick=async()=>{if(!S.players.length||!await ask('ลบผู้เล่นทั้งหมด?','ลบทั้งหมด'))return;S.players=[];S.won=[];save();renderPlayers();renderStatus()};
+ if(d){const p=S.players[+d.dataset.del];if(!await ask(`ลบ${esc(callName(p.name))}?`,'ลบ'))return;S.players.splice(+d.dataset.del,1);resetForm();save();renderPlayers();renderStatus()}
+ if(ed){editing=+ed.dataset.edit;const p=S.players[editing];$('pname').value=p.name;picked=new Set(p.cards);$('psave').textContent='บันทึกการแก้ไข';$('pcancel').hidden=false;renderPick();scrollTo(0,0);$('pname').focus()}};
+$('pclear').onclick=async()=>{if(!S.players.length||!await ask('ลบผู้เล่นทั้งหมด?','ลบทั้งหมด'))return;S.players=[];S.won=[];resetForm();save();renderPlayers();renderStatus()};
 
 /* ---------- cards ---------- */
 
