@@ -96,7 +96,7 @@ nav button[aria-current=page]{background:#fff;color:var(--red)}
 <div><div class="lbl">การเดินเกม</div>
 <div class="seg" id="mode" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-v="auto">ขานอัตโนมัติ</button><button data-v="manual">กดขานทีละเลข</button></div></div>
 <div><div class="lbl"><label for="pattern">รูปแบบการบิงโก</label></div>
-<select id="pattern" style="width:100%"><option value="line">แถวนอน แถวตั้ง หรือแนวทแยง</option><option value="corners">4 มุม</option><option value="full">เต็มแผง</option></select></div>
+<select id="pattern" style="width:100%"><option value="all">ได้ทุกแบบ: แนวนอน แนวตั้ง แนวทแยง 4 มุมนอก 4 มุมใน</option><option value="full">เต็มแผง</option></select></div>
 <div><div class="lbl">5 เลขล่าสุด</div><div class="recent" id="recent"></div></div>
 </div>
 </section>
@@ -219,8 +219,9 @@ const KEY='bingo-th-v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-let S={cards:{},players:[],called:[],speed:'mid',mode:'auto',pattern:'line',won:[]};
+let S={cards:{},players:[],called:[],speed:'mid',mode:'auto',pattern:'all',won:[]};
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
+if(S.pattern!=='full')S.pattern='all';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 const letter=n=>LET[Math.floor((n-1)/15)];
@@ -244,12 +245,15 @@ async function sayTwice(text,tok){await say(text);if(tok!==run.tok)return;await 
 const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
 
 /* ---------- bingo logic ---------- */
-const LINES=[];for(let r=0;r<5;r++)LINES.push([0,1,2,3,4].map(c=>r*5+c));for(let c=0;c<5;c++)LINES.push([0,1,2,3,4].map(r=>r*5+c));LINES.push([0,6,12,18,24],[4,8,12,16,20]);
-const PAT={line:LINES,corners:[[0,4,20,24]],full:[[...Array(25).keys()]]};
+const LINES=[];
+for(let r=0;r<5;r++)LINES.push({n:`แถวนอนที่ ${r+1}`,c:[0,1,2,3,4].map(c=>r*5+c)});
+for(let c=0;c<5;c++)LINES.push({n:`แถวตั้ง ${LET[c]}`,c:[0,1,2,3,4].map(r=>r*5+c)});
+LINES.push({n:'แนวทแยง',c:[0,6,12,18,24]},{n:'แนวทแยง',c:[4,8,12,16,20]},{n:'4 มุมนอก',c:[0,4,20,24]},{n:'4 มุมใน',c:[6,8,16,18]});
+const PAT={all:LINES,full:[{n:'เต็มแผง',c:[...Array(25).keys()]}]};
 function evalCard(grid,set){
  const m=grid.map(v=>v===0||set.has(v));let best=99,win=null;
- for(const L of PAT[S.pattern]){const miss=L.filter(i=>!m[i]).length;if(miss<best)best=miss;if(!miss&&!win)win=L}
- return{m,miss:best,win};}
+ let wname='';for(const L of PAT[S.pattern]||LINES){const miss=L.c.filter(i=>!m[i]).length;if(miss<best)best=miss;if(!miss&&!win){win=L.c;wname=L.n}}
+ return{m,miss:best,win,wname};}
 
 /* ---------- rendering ---------- */
 function miniHTML(grid,set,winCells){
@@ -335,7 +339,7 @@ async function checkWinners(tok){
  const wasOn=run.on;stop();
  for(const w of fresh){
   const msg=`${callName(w.p.name)} บิงโก แผงหมายเลข ${w.c}`;
-  const body=`<div class="ttl">🎉 ${esc(callName(w.p.name))} บิงโก!</div><div class="sub">แผงหมายเลข ${esc(w.c)}</div>${miniHTML(w.g,set,w.e.win)}<p class="hint">ช่องที่มีกรอบสีทองคือแถวที่บิงโก โปรดตรวจกับแผงจริง</p>`;
+  const body=`<div class="ttl">🎉 ${esc(callName(w.p.name))} บิงโก!</div><div class="sub">แผงหมายเลข ${esc(w.c)}</div>${miniHTML(w.g,set,w.e.win)}<p class="sub" style="color:var(--red2);margin:4px 0">${esc(w.e.wname)}</p><p class="hint">ช่องที่มีกรอบสีทองคือช่องที่บิงโก โปรดตรวจกับแผงจริง</p>`;
   const btns=[{t:'🔊 ประกาศซ้ำ'},{t:wasOn?'เล่นต่อ':'ปิด',cls:'pri'},{t:'🔄 เริ่มเกมใหม่',cls:'hot'}];
   const t=run.tok;say(msg).then(()=>t===run.tok&&sleep(700)).then(()=>t===run.tok&&say(msg));
   let i=await dialog(body,btns);
